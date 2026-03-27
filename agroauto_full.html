@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AgroAuto</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --gd: #1a3a1a; --gm: #2e7d32; --gl: #d4f5d4; --gt: #1a5c1a;
+  --ga: #a8ffb8; --gmu: #6aab6a;
+  --am: #f59e0b; --rd: #dc2626;
+  --bl: #d4e8f5; --bt: #0a3a5c;
+  --bg: #f2f4f0; --card: #fff; --bdr: #e0e0e0;
+  --tx: #111; --tx2: #666; --tx3: #999;
+  --fn: 'DM Sans', system-ui, sans-serif;
+  --fm: 'DM Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--fn);background:var(--bg);display:flex;justify-content:center;padding:24px 0 48px;min-height:100vh}
+
+.phone{width:390px;background:var(--bg);border-radius:40px;border:1.5px solid #ccc;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.13);position:relative}
+
+.screen{display:none;flex-direction:column;min-height:780px}
+.screen.active{display:flex;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* STATUS */
+.sb{background:var(--gd);padding:12px 22px 8px;display:flex;justify-content:space-between;align-items:center;color:var(--gmu);font-size:12px;flex-shrink:0}
+.spill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.1);padding:3px 9px;border-radius:20px;font-size:11px;color:var(--ga)}
+.dlive{width:6px;height:6px;border-radius:50%;background:#7aff7a;animation:bl 2s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* HEADER */
+.hdr{background:var(--gd);padding:10px 22px 20px;flex-shrink:0}
+.hdr h1{font-size:22px;font-weight:500;color:#e8f5e8;letter-spacing:-0.3px}
+.hdr p{font-size:12px;color:var(--gmu)}
+.back{font-size:13px;color:var(--gmu);cursor:pointer;margin-bottom:5px;display:inline-flex;align-items:center;gap:4px}
+.back:active{opacity:.6}
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.sbox{background:rgba(255,255,255,0.08);border-radius:12px;padding:10px;text-align:center}
+.sv{font-size:17px;font-weight:500;color:var(--ga);font-family:var(--fm)}
+.sl{font-size:10px;color:var(--gmu);margin-top:2px}
+
+/* SCROLL */
+.sc{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.sc::-webkit-scrollbar{display:none}
+
+/* CARDS */
+.card{background:var(--card);border-radius:18px;border:.5px solid var(--bdr);overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.ct{font-size:14px;font-weight:500;color:var(--tx);display:flex;align-items:center;gap:9px}
+.ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ig{background:#d4f5d4}.ib{background:#d4e8f5}.ia{background:#f5ecd4}.ir{background:#fde8e8}
+
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.bok{background:var(--gl);color:var(--gt)}
+.bwarn{background:#fef3c7;color:#7a4a00}
+.binfo{background:var(--bl);color:var(--bt)}
+.bred{background:#fde8e8;color:#7a1a1a}
+
+.div{height:.5px;background:var(--bdr)}
+
+/* SOIL */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.zcard{background:#f8faf8;border-radius:12px;padding:12px;border:.5px solid var(--bdr)}
+.zlbl{font-size:10px;color:var(--tx2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.zval{font-size:24px;font-weight:500;color:var(--tx);font-family:var(--fm)}
+.zbg{margin-top:8px;height:4px;background:#e8e8e8;border-radius:2px;overflow:hidden}
+.zbar{height:100%;border-radius:2px;transition:width 1.2s ease,background 1.2s ease}
+
+/* TOGGLE ROW */
+.trow{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;transition:background .15s}
+.trow:hover{background:#f8faf8}
+.trow:active{background:#f0f5f0}
+.tt1{font-size:13px;font-weight:500;color:var(--tx)}
+.tt2{font-size:11px;color:var(--tx2);margin-top:2px}
+.tog{width:40px;height:22px;border-radius:11px;padding:2px;display:flex;align-items:center;cursor:pointer;transition:background .25s;flex-shrink:0}
+.tog.on{background:var(--gm);justify-content:flex-end}
+.tog.off{background:#bbb;justify-content:flex-start}
+.tknob{width:18px;height:18px;border-radius:50%;background:#fff}
+
+/* MIXER */
+.mxb{padding:0 16px 16px}
+.mxrow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mxl{font-size:12px;color:var(--tx2);width:58px}
+input[type=range]{flex:1;accent-color:var(--gm)}
+.mxo{font-size:13px;font-weight:500;color:var(--tx);min-width:56px;text-align:right;font-family:var(--fm)}
+.mxinfo{font-size:11px;color:var(--tx2);margin-bottom:10px;line-height:1.5}
+.abtn{width:100%;padding:13px;background:var(--gm);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;transition:opacity .2s,transform .1s;font-family:var(--fn);display:flex;align-items:center;justify-content:center;gap:8px}
+.abtn:hover{opacity:.88}
+.abtn:active{transform:scale(.98)}
+.abtn:disabled{background:#aaa;cursor:not-allowed}
+
+/* ECON */
+.ecob{padding:0 16px 16px}
+.ecog{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ecoc{background:#f8faf8;border-radius:10px;padding:12px}
+.ecol{font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px}
+.ecov{font-size:20px;font-weight:500;color:var(--tx);margin-top:3px;font-family:var(--fm)}
+.ecos{font-size:11px;margin-top:3px}
+.sg{color:var(--gm)}.sr{color:var(--rd)}
+.mch{height:60px;position:relative;margin-top:4px}
+.mch svg{width:100%;height:100%}
+
+/* HIST */
+.wtabs{display:flex;background:rgba(255,255,255,0.08);border-radius:10px;margin:12px 0 0;padding:3px;gap:2px}
+.wtab{flex:1;text-align:center;font-size:11px;color:var(--gmu);padding:7px 2px;border-radius:8px;cursor:pointer;transition:background .2s}
+.wtab.active{background:rgba(255,255,255,0.15);color:var(--ga);font-weight:500}
+.smgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 16px}
+.smcard{background:#f8faf8;border-radius:10px;padding:12px;text-align:center}
+.smv{font-size:16px;font-weight:500;color:var(--tx);font-family:var(--fm)}
+.sml{font-size:10px;color:var(--tx2);margin-top:3px}
+.cwrap{padding:0 16px 16px}
+.cwrap .clbl{font-size:12px;color:var(--tx2);margin-bottom:8px}
+.cbox{position:relative;height:180px;width:100%}
+.llist{padding:0 16px 4px}
+.litem{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid #f2f2f2}
+.litem:last-child{border-bottom:none;padding-bottom:12px}
+.ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.lok{background:var(--gm)}.lskip{background:#ccc}.lwarn{background:var(--am)}
+.lmeta{flex:1}
+.lday{font-size:13px;font-weight:500;color:var(--tx)}
+.ldet{font-size:11px;color:var(--tx2);margin-top:2px}
+.lvol{font-size:13px;font-weight:500;font-family:var(--fm)}
+.lvok{color:var(--gm)}.lvskip{color:#bbb}.lvwarn{color:var(--am)}
+.zbdown{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.zbrow{display:flex;align-items:center;gap:10px}
+.zbname{font-size:12px;color:var(--tx2);width:82px;flex-shrink:0}
+.zbbg{flex:1;height:7px;background:#ebebeb;border-radius:4px;overflow:hidden}
+.zbfill{height:100%;border-radius:4px;transition:width .8s ease}
+.zbval{font-size:12px;font-weight:500;color:var(--tx);min-width:40px;text-align:right;font-family:var(--fm)}
+
+/* ALERTAS */
+.alist{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.aitem{border-radius:12px;border:.5px solid;padding:14px;display:flex;gap:12px;align-items:flex-start;transition:opacity .3s}
+.aitem.crit{background:#fff5f5;border-color:#fca5a5}
+.aitem.warn{background:#fffbeb;border-color:#fcd34d}
+.aitem.info{background:#f0f9ff;border-color:#bae6fd}
+.aitem.ok{background:#f0fdf4;border-color:#86efac}
+.aitem.dismissed{opacity:.4}
+.aico{font-size:20px;flex-shrink:0}
+.abody{flex:1}
+.atit{font-size:13px;font-weight:500;color:var(--tx)}
+.adesc{font-size:12px;color:var(--tx2);margin-top:3px;line-height:1.5}
+.atime{font-size:11px;color:var(--tx3);margin-top:6px}
+.aact{margin-left:auto;flex-shrink:0;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.abtnx{font-size:11px;padding:5px 12px;border-radius:20px;border:.5px solid;background:transparent;cursor:pointer;font-family:var(--fn);font-weight:500;transition:opacity .15s}
+.abtnx:active{opacity:.7}
+.aitem.crit .abtnx{border-color:#ef4444;color:#ef4444}
+.aitem.warn .abtnx{border-color:var(--am);color:#b45309}
+.aitem.info .abtnx{border-color:#0ea5e9;color:#0369a1}
+.abtnx.dismiss{border-color:#ccc;color:var(--tx3);font-size:10px;padding:3px 8px}
+
+.thrcard{padding:0 16px 16px}
+.thrtit{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:12px}
+.thrrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.thrl{font-size:12px;color:var(--tx2);width:80px}
+.thrv{font-size:12px;font-weight:500;color:var(--tx);min-width:36px;text-align:right;font-family:var(--fm)}
+
+/* CONFIG */
+.csect{padding:0 0 8px}
+.cstit{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;padding:0 4px 8px}
+.clist{background:var(--card);border-radius:14px;border:.5px solid var(--bdr);overflow:hidden}
+.crow{display:flex;align-items:center;padding:14px 16px;border-bottom:.5px solid #f2f2f2;cursor:pointer;transition:background .15s;gap:12px}
+.crow:last-child{border-bottom:none}
+.crow:hover{background:#f8faf8}
+.crow:active{background:#f0f5f0}
+.cico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ctxt{flex:1}
+.ctxt .cn{font-size:14px;color:var(--tx)}
+.ctxt .cs{font-size:12px;color:var(--tx2);margin-top:2px}
+.carr{font-size:16px;color:var(--tx3)}
+.ctrow{display:flex;align-items:center;padding:12px 16px;border-bottom:.5px solid #f2f2f2;gap:12px}
+.ctrow:last-child{border-bottom:none}
+.sinfo{background:var(--card);border-radius:14px;border:.5px solid var(--bdr);padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ssbox{text-align:center}
+.ssv{font-size:20px;font-weight:500;color:var(--tx);font-family:var(--fm)}
+.ssl{font-size:11px;color:var(--tx2);margin-top:2px}
+
+/* MODAL */
+.modal-bg{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:100;border-radius:40px}
+.modal{background:#fff;border-radius:20px;padding:24px;width:320px;max-width:90%}
+.modal h3{font-size:16px;font-weight:500;color:var(--tx);margin-bottom:8px}
+.modal p{font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:16px}
+.modal-btns{display:flex;gap:10px}
+.mbtn{flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--fn);border:.5px solid var(--bdr);background:transparent;color:var(--tx)}
+.mbtn.primary{background:var(--gm);color:#fff;border-color:var(--gm)}
+.mbtn:active{opacity:.8}
+
+/* TOAST */
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#1a3a1a;color:#a8ffb8;font-size:13px;padding:10px 20px;border-radius:24px;white-space:nowrap;opacity:0;transition:opacity .25s;z-index:200;pointer-events:none}
+.toast.show{opacity:1}
+
+/* CYCLE INDICATOR */
+.cycle-active{background:#e8f5e8;border:.5px solid #86efac;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.cycle-spinner{width:20px;height:20px;border:2px solid #86efac;border-top-color:var(--gm);border-radius:50%;animation:spin 1s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cycle-txt .ct1{font-size:13px;font-weight:500;color:var(--gm)}
+.cycle-txt .ct2{font-size:11px;color:var(--tx2);margin-top:2px}
+
+/* FOOTER */
+.foot{background:var(--gd);padding:10px 8px 14px;display:flex;justify-content:space-around;flex-shrink:0}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--gmu);cursor:pointer;padding:6px 14px;border-radius:12px;transition:background .2s;border:none;background:transparent;font-family:var(--fn)}
+.nb.active{background:rgba(255,255,255,0.12);color:var(--ga)}
+.nb:active{opacity:.7}
+.ni{font-size:20px}
+.nb .nbadge{background:#ef4444;color:#fff;font-size:9px;border-radius:10px;padding:1px 5px;margin-top:-2px;margin-bottom:1px}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+
+<!-- ═══════════════════════════════
+     TELA 1 — HOME
+═══════════════════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="sb">
+    <span class="clk">09:42</span>
+    <div class="spill"><div class="dlive"></div><span id="kw-disp">3.2 kW</span></div>
+    <span>▲ 4G</span>
+  </div>
+  <div class="hdr">
+    <h1>AgroAuto</h1>
+    <p id="last-upd">Fazenda Boa Vista · atualizado agora</p>
+    <div class="srow">
+      <div class="sbox"><div class="sv" id="h-temp">28°C</div><div class="sl">Temperatura</div></div>
+      <div class="sbox"><div class="sv" id="h-hum">62%</div><div class="sl">Umidade ar</div></div>
+      <div class="sbox"><div class="sv" id="h-sol">87%</div><div class="sl">Carga solar</div></div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <!-- ciclo ativo banner -->
+    <div id="cycle-banner" style="display:none" class="cycle-active">
+      <div class="cycle-spinner"></div>
+      <div class="cycle-txt">
+        <div class="ct1">Irrigando agora...</div>
+        <div class="ct2" id="cycle-detail">Todas as zonas · <span id="cycle-time">00:00</span> restante</div>
+      </div>
+    </div>
+
+    <!-- SOLO -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ig">🌱</div>Umidade do solo</div>
+        <span class="badge bok" id="soil-badge">Normal</span>
+      </div>
+      <div class="sgrid" id="zone-grid"></div>
+      <div class="div"></div>
+      <div class="trow" onclick="toggleIrr()">
+        <div><div class="tt1">Irrigação automática</div><div class="tt2" id="irr-txt">Ativa — próximo ciclo em 2h</div></div>
+        <div class="tog on" id="irr-tog"><div class="tknob"></div></div>
+      </div>
+      <div class="div"></div>
+      <div class="trow" onclick="showIrrigateNowModal()">
+        <div><div class="tt1">Irrigar agora</div><div class="tt2">Iniciar ciclo manual imediato</div></div>
+        <span style="font-size:20px;color:var(--tx3)">›</span>
+      </div>
+    </div>
+
+    <!-- MISTURA -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ia">💧</div>Mistura de aplicação</div>
+        <span class="badge binfo" id="mix-badge">Manual</span>
+      </div>
+      <div class="mxb">
+        <div class="mxrow">
+          <span class="mxl">Água</span>
+          <input type="range" min="0" max="200" value="80" id="sl-w" oninput="updMixer()">
+          <span class="mxo" id="out-w">80 L</span>
+        </div>
+        <div class="mxrow">
+          <span class="mxl">Veneno</span>
+          <input type="range" min="0" max="20" value="5" id="sl-p" oninput="updMixer()">
+          <span class="mxo" id="out-p">5 mL</span>
+        </div>
+        <div class="mxrow" style="margin-bottom:10px">
+          <span class="mxl">Pressão</span>
+          <input type="range" min="10" max="50" value="30" step="1" id="sl-pr" oninput="updMixer()">
+          <span class="mxo" id="out-pr">3.0 bar</span>
+        </div>
+        <div class="mxinfo" id="mix-info">Proporção 1:16 · cobertura ~2.4 ha · custo estimado R$12</div>
+        <button class="abtn" id="mix-btn" onclick="applyMix()">▶ Aplicar mistura agora</button>
+      </div>
+    </div>
+
+    <!-- ECONOMIA -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ig">📊</div>Gestão de consumo</div>
+        <span class="badge bok">Este mês</span>
+      </div>
+      <div class="ecob">
+        <div class="ecog">
+          <div class="ecoc"><div class="ecol">Água usada</div><div class="ecov" id="ec-agua">4.2 m³</div><div class="ecos sg" id="ec-agua-d">▼ 12% vs mês ant.</div></div>
+          <div class="ecoc"><div class="ecol">Veneno aplicado</div><div class="ecov" id="ec-ven">1.8 L</div><div class="ecos sg">▼ 8% vs mês ant.</div></div>
+          <div class="ecoc"><div class="ecol">Energia solar</div><div class="ecov" id="ec-kwh">94 kWh</div><div class="ecos sg">▲ 100% renovável</div></div>
+          <div class="ecoc"><div class="ecol">Economia gerada</div><div class="ecov" id="ec-money">R$312</div><div class="ecos sg">vs irrigação manual</div></div>
+        </div>
+        <div class="mch">
+          <svg id="mini-svg" viewBox="0 0 340 60" preserveAspectRatio="none">
+            <polyline id="mini-line" points="0,50 48,38 97,44 145,26 194,31 242,16 290,21 340,14" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline id="mini-area" points="0,50 48,38 97,44 145,26 194,31 242,16 290,21 340,14 340,60 0,60" fill="#2e7d32" fill-opacity="0.08" stroke="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="nb active" onclick="goTo('home')"><span class="ni">🏠</span>Início</button>
+    <button class="nb" onclick="goTo('hist')"><span class="ni">💧</span>Irrigação</button>
+    <button class="nb" id="alert-nav" onclick="goTo('alertas')"><span class="nbadge" id="alert-count">3</span><span class="ni">🔔</span>Alertas</button>
+    <button class="nb" onclick="goTo('config')"><span class="ni">⚙️</span>Config</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 2 — HISTÓRICO
+═══════════════════════════════ -->
+<div class="screen" id="s-hist">
+  <div class="sb">
+    <span class="clk">09:42</span>
+    <div class="spill"><div class="dlive"></div><span>Solar ativo</span></div>
+    <span>▲ 4G</span>
+  </div>
+  <div class="hdr">
+    <div class="back" onclick="goTo('home')">← Início</div>
+    <h1>Histórico de irrigação</h1>
+    <p>Fazenda Boa Vista</p>
+    <div class="wtabs">
+      <div class="wtab" onclick="switchTab(this,0)">Sem. passada</div>
+      <div class="wtab active" onclick="switchTab(this,1)">Esta semana</div>
+      <div class="wtab" onclick="switchTab(this,2)">Este mês</div>
+    </div>
+  </div>
+  <div class="sc">
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ib">💧</div>Resumo</div>
+        <span class="badge bok" id="h-badge">6 ciclos</span>
+      </div>
+      <div class="smgrid">
+        <div class="smcard"><div class="smv" id="h-total">1.84 m³</div><div class="sml">Total água</div></div>
+        <div class="smcard"><div class="smv" id="h-days">6/7</div><div class="sml">Dias ativos</div></div>
+        <div class="smcard"><div class="smv" id="h-avg">18 min</div><div class="sml">Média/ciclo</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ib">📈</div>Volume diário (litros)</div>
+      </div>
+      <div class="cwrap">
+        <div class="cbox"><canvas id="hist-chart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ig">🗓️</div>Log de ciclos</div>
+      </div>
+      <div class="llist" id="log-list"></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ig">🌱</div>Consumo por zona</div>
+      </div>
+      <div class="zbdown" id="zone-breakdown"></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ib">📤</div>Exportar dados</div>
+      </div>
+      <div style="padding:0 16px 16px;display:flex;gap:10px">
+        <button class="abtn" style="background:#fff;color:var(--gm);border:.5px solid var(--gm);flex:1" onclick="exportCSV()">⬇ CSV</button>
+        <button class="abtn" style="background:#fff;color:#0a3a5c;border:.5px solid #0a3a5c;flex:1" onclick="showToast('Relatório PDF gerado!')">📄 PDF</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="nb" onclick="goTo('home')"><span class="ni">🏠</span>Início</button>
+    <button class="nb active" onclick="goTo('hist')"><span class="ni">💧</span>Irrigação</button>
+    <button class="nb" onclick="goTo('alertas')"><span class="nbadge" id="alert-count2">3</span><span class="ni">🔔</span>Alertas</button>
+    <button class="nb" onclick="goTo('config')"><span class="ni">⚙️</span>Config</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 3 — ALERTAS
+═══════════════════════════════ -->
+<div class="screen" id="s-alertas">
+  <div class="sb">
+    <span class="clk">09:42</span>
+    <div class="spill"><div class="dlive"></div><span>Solar ativo</span></div>
+    <span>▲ 4G</span>
+  </div>
+  <div class="hdr">
+    <div class="back" onclick="goTo('home')">← Início</div>
+    <h1>Alertas</h1>
+    <p id="alert-subtitle">3 alertas ativos</p>
+  </div>
+  <div class="sc">
+    <div class="alist" id="alert-list"></div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ig">🎚️</div>Limites de alerta</div>
+      </div>
+      <div class="thrcard">
+        <div class="thrtit">Umidade mínima por zona (%)</div>
+        <div id="thr-rows"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ico ia">🔕</div>Notificações</div>
+      </div>
+      <div class="clist" id="notif-toggles"></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="nb" onclick="goTo('home')"><span class="ni">🏠</span>Início</button>
+    <button class="nb" onclick="goTo('hist')"><span class="ni">💧</span>Irrigação</button>
+    <button class="nb active" onclick="goTo('alertas')"><span class="ni">🔔</span>Alertas</button>
+    <button class="nb" onclick="goTo('config')"><span class="ni">⚙️</span>Config</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     TELA 4 — CONFIG
+═══════════════════════════════ -->
+<div class="screen" id="s-config">
+  <div class="sb">
+    <span class="clk">09:42</span>
+    <div class="spill"><div class="dlive"></div><span>Solar ativo</span></div>
+    <span>▲ 4G</span>
+  </div>
+  <div class="hdr">
+    <div class="back" onclick="goTo('home')">← Início</div>
+    <h1>Configurações</h1>
+    <p>Sistema AgroAuto v1.0</p>
+  </div>
+  <div class="sc">
+    <div>
+      <div class="cstit">Energia solar</div>
+      <div class="sinfo">
+        <div class="ssbox"><div class="ssv" id="cfg-kw">3.2 kW</div><div class="ssl">Geração atual</div></div>
+        <div class="ssbox"><div class="ssv" id="cfg-bat">87%</div><div class="ssl">Carga bateria</div></div>
+        <div class="ssbox"><div class="ssv">94 kWh</div><div class="ssl">Mês atual</div></div>
+        <div class="ssbox"><div class="ssv">4</div><div class="ssl">Painéis ativos</div></div>
+      </div>
+    </div>
+
+    <div class="csect">
+      <div class="cstit">Irrigação</div>
+      <div class="clist">
+        <div class="crow" onclick="showTimePicker()">
+          <div class="cico ig">⏰</div>
+          <div class="ctxt"><div class="cn">Horário dos ciclos</div><div class="cs" id="cfg-hora">06:00 todos os dias</div></div>
+          <div class="carr">›</div>
+        </div>
+        <div class="crow" onclick="showDurationPicker()">
+          <div class="cico ig">⏱️</div>
+          <div class="ctxt"><div class="cn">Duração do ciclo</div><div class="cs" id="cfg-dur">20 minutos</div></div>
+          <div class="carr">›</div>
+        </div>
+        <div class="ctrow">
+          <div class="cico ig">🔁</div>
+          <div class="ctxt" style="flex:1"><div class="cn">Irrigação automática</div><div class="cs" id="cfg-irr-cs">Ativa</div></div>
+          <div class="tog on" id="cfg-irr-tog" onclick="toggleCfgIrr(this)"><div class="tknob"></div></div>
+        </div>
+        <div class="ctrow">
+          <div class="cico ig">🌧️</div>
+          <div class="ctxt" style="flex:1"><div class="cn">Pular se chuva prevista</div><div class="cs">Detectar via sensor</div></div>
+          <div class="tog on" onclick="toggleTog(this)"><div class="tknob"></div></div>
+        </div>
+        <div class="ctrow">
+          <div class="cico ia">💊</div>
+          <div class="ctxt" style="flex:1"><div class="cn">Mistura automática</div><div class="cs">Aplicar veneno no ciclo</div></div>
+          <div class="tog off" onclick="toggleTog(this)"><div class="tknob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csect">
+      <div class="cstit">Sensores</div>
+      <div class="clist">
+        <div class="crow" onclick="showFreqPicker()">
+          <div class="cico ib">📡</div>
+          <div class="ctxt"><div class="cn">Frequência de leitura</div><div class="cs" id="cfg-freq">A cada 5 minutos</div></div>
+          <div class="carr">›</div>
+        </div>
+        <div class="crow" onclick="calibrateSensors()">
+          <div class="cico ib">🔌</div>
+          <div class="ctxt"><div class="cn">Calibrar sensores</div><div class="cs" id="cfg-cal">Última calibração: 10/03</div></div>
+          <div class="carr">›</div>
+        </div>
+        <div class="ctrow">
+          <div class="cico ib">📶</div>
+          <div class="ctxt" style="flex:1"><div class="cn">Envio de dados via 4G</div><div class="cs">Sincronizar em tempo real</div></div>
+          <div class="tog on" onclick="toggleTog(this)"><div class="tknob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csect">
+      <div class="cstit">Fazenda</div>
+      <div class="clist">
+        <div class="crow" onclick="showNameModal()">
+          <div class="cico ig">🏡</div>
+          <div class="ctxt"><div class="cn">Nome da fazenda</div><div class="cs" id="cfg-nome">Fazenda Boa Vista</div></div>
+          <div class="carr">›</div>
+        </div>
+        <div class="crow" onclick="showAreaModal()">
+          <div class="cico ig">📐</div>
+          <div class="ctxt"><div class="cn">Área total</div><div class="cs" id="cfg-area">12.4 hectares</div></div>
+          <div class="carr">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csect" style="padding-bottom:4px">
+      <div class="cstit">Sistema</div>
+      <div class="clist">
+        <div class="crow" onclick="exportCSV()">
+          <div class="cico ig">📋</div>
+          <div class="ctxt"><div class="cn">Exportar relatório CSV</div><div class="cs">Dados de toda a temporada</div></div>
+          <div class="carr">›</div>
+        </div>
+        <div class="crow" onclick="showResetModal()">
+          <div class="cico ir">🔄</div>
+          <div class="ctxt"><div class="cn">Reiniciar sistema</div><div class="cs">Manter dados salvos</div></div>
+          <div class="carr">›</div>
+        </div>
+        <div class="crow" onclick="showAbout()">
+          <div class="cico ib">ℹ️</div>
+          <div class="ctxt"><div class="cn">Sobre o AgroAuto</div><div class="cs">v1.0 · build 2026.03</div></div>
+          <div class="carr">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="nb" onclick="goTo('home')"><span class="ni">🏠</span>Início</button>
+    <button class="nb" onclick="goTo('hist')"><span class="ni">💧</span>Irrigação</button>
+    <button class="nb" onclick="goTo('alertas')"><span class="nbadge" id="alert-count3">3</span><span class="ni">🔔</span>Alertas</button>
+    <button class="nb active" onclick="goTo('config')"><span class="ni">⚙️</span>Config</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 id="modal-title">Título</h3>
+    <p id="modal-body">Corpo</p>
+    <div id="modal-extra"></div>
+    <div class="modal-btns" id="modal-btns"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Ação concluída</div>
+
+<script>
+/* ═══════════ STATE ═══════════ */
+const STATE = {
+  irrOn: true,
+  zones: [
+    {name:'Zona A',crop:'Milho', v:68, min:45},
+    {name:'Zona B',crop:'Soja',  v:42, min:45},
+    {name:'Zona C',crop:'Feijão',v:75, min:40},
+    {name:'Zona D',crop:'Trigo', v:31, min:40},
+  ],
+  cycling: false,
+  cycleSeconds: 0,
+  cycleTimer: null,
+  mixer: {w:80, p:5, pr:30},
+  alerts: [
+    {id:1,cls:'crit',ico:'🚨',title:'Zona D — Umidade crítica',desc:'Trigo com 31% de umidade. Abaixo do limite mínimo (40%). Irrigação urgente recomendada.',time:'Agora',action:'Irrigar',dismissed:false},
+    {id:2,cls:'warn',ico:'⚠️',title:'Zona B — Soja em atenção',desc:'42% de umidade. Próximo ao limite de atenção (45%). Monitorando.',time:'Há 15 min',action:'Ver',dismissed:false},
+    {id:3,cls:'warn',ico:'🌦️',title:'Previsão de chuva amanhã',desc:'60% de chance de chuva às 14h. Ciclo de amanhã pode ser pulado automaticamente.',time:'Há 1h',action:'OK',dismissed:false},
+    {id:4,cls:'info',ico:'⚡',title:'Bateria solar em 87%',desc:'Geração atual: 3.2 kW. Capacidade suficiente para 2 ciclos completos.',time:'Há 2h',action:null,dismissed:false},
+    {id:5,cls:'ok',ico:'✅',title:'Ciclo concluído — Zonas A e C',desc:'Irrigação automática das 06:00 finalizada com sucesso. 320 litros aplicados.',time:'Hoje, 06:20',action:null,dismissed:false},
+  ],
+  notifs: {critical:true, weather:true, cycles:false},
+  histTab: 1,
+  histChart: null,
+  totalWater: 4.2,
+  totalVen: 1.8,
+  economy: 312,
+  solar: {kw:3.2, bat:87},
+  cycleHour: '06:00',
+  cycleDur: 20,
+  readFreq: 5,
+  farmName: 'Fazenda Boa Vista',
+  farmArea: '12.4',
+  logEntries: [
+    {dot:'lok', day:'Hoje — Qui 20/03', det:'06:00 · 20 min · automático', vol:'320 L', vcls:'lvok'},
+    {dot:'lwarn',day:'Qua 19/03',        det:'06:00 · 25 min · solo seco',   vol:'410 L', vcls:'lvwarn'},
+    {dot:'lok', day:'Ter 18/03',         det:'06:00 · 18 min · automático',  vol:'290 L', vcls:'lvok'},
+    {dot:'lskip',day:'Seg 17/03',        det:'Pulado — chuva detectada',     vol:'0 L',   vcls:'lvskip'},
+    {dot:'lok', day:'Dom 16/03',         det:'06:00 · 16 min · automático',  vol:'255 L', vcls:'lvok'},
+    {dot:'lok', day:'Sáb 15/03',         det:'06:00 · 19 min · automático',  vol:'305 L', vcls:'lvok'},
+    {dot:'lok', day:'Sex 14/03',         det:'06:00 · 15 min · automático',  vol:'240 L', vcls:'lvok'},
+  ],
+  weekData: {
+    0:{labels:['Sex 07','Sáb 08','Dom 09','Seg 10','Ter 11','Qua 12','Qui 13'],data:[210,280,300,0,195,320,270],badge:'7 ciclos',total:'1.58 m³',days:'6/7',avg:'16 min'},
+    1:{labels:['Sex 14','Sáb 15','Dom 16','Seg 17','Ter 18','Qua 19','Qui 20'],data:[240,305,0,255,410,290,320],badge:'6 ciclos',total:'1.84 m³',days:'6/7',avg:'18 min'},
+    2:{labels:['S1','S2','S3','S4'],data:[1580,1840,1720,920],badge:'26 ciclos',total:'6.06 m³',days:'23/28',avg:'17 min'},
+  },
+};
+
+/* ═══════════ NAVIGATION ═══════════ */
+function goTo(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  if(name==='hist') { renderLog(); renderZoneBreakdown(); initHistChart(); }
+  if(name==='alertas') { renderAlerts(); renderThresholds(); renderNotifToggles(); }
+}
+
+/* ═══════════ CLOCK ═══════════ */
+function tick() {
+  const n=new Date(), t=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+  document.querySelectorAll('.clk').forEach(el=>el.textContent=t);
+}
+tick(); setInterval(tick, 10000);
+
+/* ═══════════ ZONE GRID ═══════════ */
+function renderZoneGrid() {
+  const g = document.getElementById('zone-grid');
+  g.innerHTML = STATE.zones.map((z,i)=>`
+    <div class="zcard">
+      <div class="zlbl">${z.name} — ${z.crop}</div>
+      <div class="zval" id="zv${i}">${z.v}%</div>
+      <div class="zbg"><div class="zbar" id="zb${i}" style="width:${z.v}%;background:${barColor(z.v,z.min)};"></div></div>
+    </div>`).join('');
+}
+
+function barColor(v, min) {
+  return v < min ? '#dc2626' : v < min+15 ? '#f59e0b' : '#2e7d32';
+}
+
+function updateSoilUI() {
+  STATE.zones.forEach((z,i)=>{
+    const ve = document.getElementById('zv'+i);
+    const be = document.getElementById('zb'+i);
+    if(ve) ve.textContent = z.v+'%';
+    if(be) { be.style.width=z.v+'%'; be.style.background=barColor(z.v,z.min); }
+  });
+  const low = STATE.zones.filter(z=>z.v<z.min);
+  const b = document.getElementById('soil-badge');
+  if(b) { b.textContent=low.length>0?`Atenção (${low.length})`:'Normal'; b.className='badge '+(low.length>0?'bwarn':'bok'); }
+  updateAlertBadge();
+}
+
+/* ═══════════ SENSOR SIMULATION ═══════════ */
+function animateSensors() {
+  if(STATE.cycling) {
+    STATE.zones.forEach(z=>{ z.v=Math.min(98,z.v+Math.round(Math.random()*3)); });
+  } else {
+    STATE.zones.forEach(z=>{ z.v=Math.max(5,Math.min(98,z.v+Math.round((Math.random()-.5)*4))); });
+  }
+  updateSoilUI();
+  const kw=(3.0+Math.random()*.6).toFixed(1);
+  const bat=Math.min(100,Math.max(70,STATE.solar.bat+Math.round((Math.random()-.4)*2)));
+  STATE.solar.kw=parseFloat(kw); STATE.solar.bat=bat;
+  const t=24+Math.round((Math.random()-.5)*4);
+  const h=60+Math.round((Math.random()-.5)*8);
+  const s=bat;
+  const kwEl=document.getElementById('kw-disp'); if(kwEl) kwEl.textContent=kw+' kW';
+  const tEl=document.getElementById('h-temp');  if(tEl)  tEl.textContent=t+'°C';
+  const hEl=document.getElementById('h-hum');   if(hEl)  hEl.textContent=h+'%';
+  const sEl=document.getElementById('h-sol');   if(sEl)  sEl.textContent=s+'%';
+  const cfgKw=document.getElementById('cfg-kw'); if(cfgKw) cfgKw.textContent=kw+' kW';
+  const cfgBat=document.getElementById('cfg-bat'); if(cfgBat) cfgBat.textContent=bat+'%';
+  const ts=Math.floor(Date.now()/1000);
+  document.getElementById('last-upd').textContent=`Fazenda Boa Vista · ${ts%2===0?'atualizado agora':'há poucos segundos'}`;
+}
+setInterval(animateSensors, 3500);
+
+/* ═══════════ IRRIGATION TOGGLE ═══════════ */
+function toggleIrr() {
+  STATE.irrOn = !STATE.irrOn;
+  document.getElementById('irr-tog').className='tog '+(STATE.irrOn?'on':'off');
+  document.getElementById('irr-txt').textContent=STATE.irrOn?'Ativa — próximo ciclo em 2h':'Desativada';
+  const cfgTog=document.getElementById('cfg-irr-tog');
+  if(cfgTog) { cfgTog.className='tog '+(STATE.irrOn?'on':'off'); document.getElementById('cfg-irr-cs').textContent=STATE.irrOn?'Ativa':'Inativa'; }
+  showToast(STATE.irrOn?'Irrigação automática ativada':'Irrigação automática desativada');
+}
+
+function toggleCfgIrr(el) {
+  STATE.irrOn=!el.className.includes('on');
+  el.className='tog '+(STATE.irrOn?'on':'off');
+  document.getElementById('cfg-irr-cs').textContent=STATE.irrOn?'Ativa':'Inativa';
+  const ht=document.getElementById('irr-tog'); if(ht) ht.className='tog '+(STATE.irrOn?'on':'off');
+  const hs=document.getElementById('irr-txt'); if(hs) hs.textContent=STATE.irrOn?'Ativa — próximo ciclo em 2h':'Desativada';
+  showToast(STATE.irrOn?'Irrigação automática ativada':'Irrigação automática desativada');
+}
+
+function toggleTog(el) {
+  el.className=el.className.includes('on')?'tog off':'tog on';
+}
+
+/* ═══════════ IRRIGATE NOW ═══════════ */
+function showIrrigateNowModal() {
+  if(STATE.cycling) { showToast('Irrigação já em andamento!'); return; }
+  showModal(
+    'Irrigar agora',
+    `Iniciar ciclo manual em todas as zonas por ${STATE.cycleDur} minutos?\n\nVolume estimado: ${Math.round(STATE.cycleDur*16)} litros`,
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Irrigar agora',fn:'startCycle()',primary:true}]
+  );
+}
+
+function startCycle(dur) {
+  closeModal();
+  STATE.cycling=true;
+  STATE.cycleSeconds=(dur||STATE.cycleDur)*60;
+  document.getElementById('cycle-banner').style.display='flex';
+  updateCycleBanner();
+  STATE.cycleTimer=setInterval(()=>{
+    STATE.cycleSeconds--;
+    updateCycleBanner();
+    if(STATE.cycleSeconds<=0) endCycle();
+  },1000);
+  STATE.totalWater=parseFloat((STATE.totalWater+parseFloat(((STATE.cycleDur*16)/1000).toFixed(2))).toFixed(2));
+  updateEconCards();
+  showToast('Irrigação iniciada!');
+}
+
+function updateCycleBanner() {
+  const m=Math.floor(STATE.cycleSeconds/60).toString().padStart(2,'0');
+  const s=(STATE.cycleSeconds%60).toString().padStart(2,'0');
+  const el=document.getElementById('cycle-time'); if(el) el.textContent=m+':'+s;
+}
+
+function endCycle() {
+  clearInterval(STATE.cycleTimer);
+  STATE.cycling=false;
+  document.getElementById('cycle-banner').style.display='none';
+  addLogEntry();
+  showToast('Ciclo de irrigação concluído! ✓');
+  updateEconCards();
+}
+
+function addLogEntry() {
+  const now=new Date();
+  const day=now.getDate().toString().padStart(2,'0')+'/'+((now.getMonth()+1).toString().padStart(2,'0'));
+  STATE.logEntries.unshift({dot:'lok',day:`Hoje — ${day}`,det:`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} · ${STATE.cycleDur} min · manual`,vol:Math.round(STATE.cycleDur*16)+' L',vcls:'lvok'});
+  STATE.weekData[1].data[6]+=Math.round(STATE.cycleDur*16);
+  if(document.getElementById('s-hist').classList.contains('active')) renderLog();
+}
+
+/* ═══════════ MIXER ═══════════ */
+function updMixer() {
+  const w=parseInt(document.getElementById('sl-w').value);
+  const p=parseInt(document.getElementById('sl-p').value);
+  const pr=parseInt(document.getElementById('sl-pr').value);
+  STATE.mixer={w,p,pr};
+  document.getElementById('out-w').textContent=w+' L';
+  document.getElementById('out-p').textContent=p+' mL';
+  document.getElementById('out-pr').textContent=(pr/10).toFixed(1)+' bar';
+  const ratio=p>0?Math.round(w/(p/1000)):'—';
+  const ha=p>0?((w*pr)/1000).toFixed(1):'0';
+  const cost=p>0?Math.round(p*2.4):0;
+  document.getElementById('mix-info').textContent=`Proporção 1:${ratio} · cobertura ~${ha} ha · custo estimado R$${cost}`;
+}
+
+function applyMix() {
+  const btn=document.getElementById('mix-btn');
+  btn.textContent='⏳ Aplicando mistura...';
+  btn.disabled=true;
+  STATE.totalVen=parseFloat((STATE.totalVen+(STATE.mixer.p/1000)).toFixed(3));
+  STATE.economy=Math.round(STATE.economy+8);
+  setTimeout(()=>{
+    btn.textContent='✓ Mistura aplicada!';
+    btn.style.background='#1b5e20';
+    updateEconCards();
+    showToast('Mistura aplicada com sucesso!');
+    setTimeout(()=>{ btn.textContent='▶ Aplicar mistura agora'; btn.style.background='var(--gm)'; btn.disabled=false; },2500);
+  },2200);
+}
+
+/* ═══════════ ECONOMY CARDS ═══════════ */
+function updateEconCards() {
+  const w=document.getElementById('ec-agua'); if(w) w.textContent=STATE.totalWater.toFixed(1)+' m³';
+  const v=document.getElementById('ec-ven'); if(v) v.textContent=STATE.totalVen.toFixed(1)+' L';
+  const m=document.getElementById('ec-money'); if(m) m.textContent='R$'+STATE.economy;
+}
+
+/* ═══════════ ALERT BADGE ═══════════ */
+function updateAlertBadge() {
+  const active=STATE.alerts.filter(a=>!a.dismissed&&(a.cls==='crit'||a.cls==='warn')).length;
+  ['alert-count','alert-count2','alert-count3'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) { el.textContent=active; el.style.display=active>0?'':'none'; }
+  });
+  const sub=document.getElementById('alert-subtitle');
+  if(sub) sub.textContent=active>0?active+' alertas ativos':'Sem alertas ativos';
+}
+
+/* ═══════════ ALERTS ═══════════ */
+function renderAlerts() {
+  const list=document.getElementById('alert-list');
+  list.innerHTML=STATE.alerts.map(a=>`
+    <div class="aitem ${a.cls}${a.dismissed?' dismissed':''}" id="alert-${a.id}">
+      <div class="aico">${a.ico}</div>
+      <div class="abody">
+        <div class="atit">${a.title}</div>
+        <div class="adesc">${a.desc}</div>
+        <div class="atime">${a.time}</div>
+      </div>
+      <div class="aact">
+        ${a.action?`<button class="abtnx" onclick="handleAlertAction(${a.id})">${a.action}</button>`:''}
+        ${!a.dismissed?`<button class="abtnx dismiss" onclick="dismissAlert(${a.id})">✕</button>`:''}
+      </div>
+    </div>`).join('');
+  updateAlertBadge();
+}
+
+function handleAlertAction(id) {
+  const a=STATE.alerts.find(x=>x.id===id);
+  if(!a) return;
+  if(a.action==='Irrigar') { dismissAlert(id); goTo('home'); showIrrigateNowModal(); }
+  else if(a.action==='Ver') { dismissAlert(id); goTo('home'); }
+  else { dismissAlert(id); }
+}
+
+function dismissAlert(id) {
+  const a=STATE.alerts.find(x=>x.id===id);
+  if(a) a.dismissed=true;
+  renderAlerts();
+  showToast('Alerta dispensado');
+}
+
+/* ═══════════ THRESHOLDS ═══════════ */
+function renderThresholds() {
+  const el=document.getElementById('thr-rows');
+  el.innerHTML=STATE.zones.map((z,i)=>`
+    <div class="thrrow">
+      <span class="thrl">${z.name} — ${z.crop}</span>
+      <input type="range" style="flex:1;accent-color:var(--gm)" min="20" max="70" value="${z.min}" step="1"
+        oninput="setThreshold(${i},this.value); this.nextElementSibling.textContent=this.value+'%'">
+      <span class="thrv">${z.min}%</span>
+    </div>`).join('');
+}
+
+function setThreshold(i, v) {
+  STATE.zones[i].min=parseInt(v);
+  updateSoilUI();
+}
+
+/* ═══════════ NOTIF TOGGLES ═══════════ */
+function renderNotifToggles() {
+  const items=[
+    {key:'critical',ico:'🚨',label:'Alertas críticos',sub:'Solo abaixo do mínimo'},
+    {key:'weather', ico:'🌦️',label:'Previsão do tempo',sub:'Notificar chuva prevista'},
+    {key:'cycles',  ico:'✅',label:'Ciclos concluídos',sub:'Confirmar cada irrigação'},
+  ];
+  document.getElementById('notif-toggles').innerHTML=items.map(it=>`
+    <div class="ctrow">
+      <div class="cico ia">${it.ico}</div>
+      <div class="ctxt" style="flex:1"><div class="cn">${it.label}</div><div class="cs">${it.sub}</div></div>
+      <div class="tog ${STATE.notifs[it.key]?'on':'off'}" onclick="toggleNotif('${it.key}',this)"><div class="tknob"></div></div>
+    </div>`).join('');
+}
+
+function toggleNotif(key, el) {
+  STATE.notifs[key]=!STATE.notifs[key];
+  el.className='tog '+(STATE.notifs[key]?'on':'off');
+  showToast(STATE.notifs[key]?'Notificação ativada':'Notificação desativada');
+}
+
+/* ═══════════ HISTOGRAM ═══════════ */
+function initHistChart() {
+  const d=STATE.weekData[STATE.histTab];
+  const ctx=document.getElementById('hist-chart');
+  if(!ctx) return;
+  if(STATE.histChart) STATE.histChart.destroy();
+  STATE.histChart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:d.labels,
+      datasets:[{
+        data:d.data,
+        backgroundColor:d.data.map(v=>v===0?'#e0e0e0':v>350?'#f59e0b':'#2e7d32'),
+        borderRadius:6, borderSkipped:false,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c=>c.raw===0?'Pulado (chuva)':c.raw+' litros'}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11},color:'#888',autoSkip:false,maxRotation:30}},
+        y:{grid:{color:'#f4f4f4'},ticks:{font:{size:11},color:'#888',callback:v=>v+'L'},beginAtZero:true}
+      }
+    }
+  });
+}
+
+function switchTab(el,idx) {
+  document.querySelectorAll('.wtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  STATE.histTab=idx;
+  const d=STATE.weekData[idx];
+  document.getElementById('h-badge').textContent=d.badge;
+  document.getElementById('h-total').textContent=d.total;
+  document.getElementById('h-days').textContent=d.days;
+  document.getElementById('h-avg').textContent=d.avg;
+  initHistChart();
+}
+
+/* ═══════════ LOG ═══════════ */
+function renderLog() {
+  document.getElementById('log-list').innerHTML=STATE.logEntries.slice(0,7).map(e=>`
+    <div class="litem">
+      <div class="ldot ${e.dot}"></div>
+      <div class="lmeta"><div class="lday">${e.day}</div><div class="ldet">${e.det}</div></div>
+      <div class="lvol ${e.vcls}">${e.vol}</div>
+    </div>`).join('');
+}
+
+/* ═══════════ ZONE BREAKDOWN ═══════════ */
+function renderZoneBreakdown() {
+  const totals=[528,403,447,202];
+  const max=Math.max(...totals);
+  document.getElementById('zone-breakdown').innerHTML=STATE.zones.map((z,i)=>`
+    <div class="zbrow">
+      <div class="zbname">${z.name.split(' ')[1]} — ${z.crop}</div>
+      <div class="zbbg"><div class="zbfill" style="width:${Math.round(totals[i]/max*100)}%;background:${totals[i]<250?'#f59e0b':'#2e7d32'};"></div></div>
+      <div class="zbval">${totals[i]} L</div>
+    </div>`).join('');
+}
+
+/* ═══════════ CONFIG MODALS ═══════════ */
+function showTimePicker() {
+  const hours=Array.from({length:24},(_,i)=>i.toString().padStart(2,'0')+':00');
+  showModal('Horário do ciclo','Selecione o horário de início da irrigação automática:',
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Confirmar',fn:'saveHour()',primary:true}],
+    `<select id="hour-pick" style="width:100%;padding:10px;border-radius:8px;border:.5px solid var(--bdr);font-family:var(--fn);font-size:14px;margin-bottom:16px;">${hours.map(h=>`<option${h===STATE.cycleHour?' selected':''}>${h}</option>`).join('')}</select>`
+  );
+}
+function saveHour() {
+  STATE.cycleHour=document.getElementById('hour-pick').value;
+  document.getElementById('cfg-hora').textContent=STATE.cycleHour+' todos os dias';
+  closeModal(); showToast('Horário salvo: '+STATE.cycleHour);
+}
+
+function showDurationPicker() {
+  const opts=[5,10,15,20,25,30,45,60];
+  showModal('Duração do ciclo','Quanto tempo deve durar cada ciclo de irrigação?',
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Confirmar',fn:'saveDur()',primary:true}],
+    `<select id="dur-pick" style="width:100%;padding:10px;border-radius:8px;border:.5px solid var(--bdr);font-family:var(--fn);font-size:14px;margin-bottom:16px;">${opts.map(o=>`<option value="${o}"${o===STATE.cycleDur?' selected':''}>${o} minutos</option>`).join('')}</select>`
+  );
+}
+function saveDur() {
+  STATE.cycleDur=parseInt(document.getElementById('dur-pick').value);
+  document.getElementById('cfg-dur').textContent=STATE.cycleDur+' minutos';
+  closeModal(); showToast('Duração salva: '+STATE.cycleDur+' min');
+}
+
+function showFreqPicker() {
+  const opts=[1,2,5,10,15,30];
+  showModal('Frequência de leitura','Com que frequência os sensores devem enviar dados?',
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Confirmar',fn:'saveFreq()',primary:true}],
+    `<select id="freq-pick" style="width:100%;padding:10px;border-radius:8px;border:.5px solid var(--bdr);font-family:var(--fn);font-size:14px;margin-bottom:16px;">${opts.map(o=>`<option value="${o}"${o===STATE.readFreq?' selected':''}>${o} minuto${o>1?'s':''}</option>`).join('')}</select>`
+  );
+}
+function saveFreq() {
+  STATE.readFreq=parseInt(document.getElementById('freq-pick').value);
+  document.getElementById('cfg-freq').textContent='A cada '+STATE.readFreq+' minuto'+(STATE.readFreq>1?'s':'');
+  closeModal(); showToast('Frequência salva');
+}
+
+function calibrateSensors() {
+  showModal('Calibrar sensores','Iniciar calibração automática de todos os sensores de umidade do solo? O processo leva cerca de 3 minutos.',
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Iniciar calibração',fn:'runCalibration()',primary:true}]
+  );
+}
+function runCalibration() {
+  closeModal();
+  showToast('Calibração iniciada...');
+  setTimeout(()=>{
+    const d=new Date();
+    const dd=d.getDate().toString().padStart(2,'0')+'/'+(d.getMonth()+1).toString().padStart(2,'0');
+    document.getElementById('cfg-cal').textContent='Última calibração: '+dd;
+    showToast('Calibração concluída com sucesso! ✓');
+  },3000);
+}
+
+function showNameModal() {
+  showModal('Nome da fazenda','',
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Salvar',fn:'saveName()',primary:true}],
+    `<input id="name-inp" value="${STATE.farmName}" style="width:100%;padding:10px;border-radius:8px;border:.5px solid var(--bdr);font-family:var(--fn);font-size:14px;outline:none;margin-bottom:16px;">`
+  );
+}
+function saveName() {
+  const v=document.getElementById('name-inp').value.trim();
+  if(!v) return;
+  STATE.farmName=v;
+  document.getElementById('cfg-nome').textContent=v;
+  document.getElementById('last-upd').textContent=v+' · atualizado agora';
+  closeModal(); showToast('Nome salvo!');
+}
+
+function showAreaModal() {
+  showModal('Área total','',
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Salvar',fn:'saveArea()',primary:true}],
+    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;"><input id="area-inp" type="number" step="0.1" value="${STATE.farmArea}" style="flex:1;padding:10px;border-radius:8px;border:.5px solid var(--bdr);font-family:var(--fn);font-size:14px;outline:none;"><span style="font-size:13px;color:var(--tx2)">hectares</span></div>`
+  );
+}
+function saveArea() {
+  const v=document.getElementById('area-inp').value;
+  STATE.farmArea=parseFloat(v).toFixed(1);
+  document.getElementById('cfg-area').textContent=STATE.farmArea+' hectares';
+  closeModal(); showToast('Área salva!');
+}
+
+function showResetModal() {
+  showModal('Reiniciar sistema','Tem certeza? O sistema será reiniciado mantendo todos os dados históricos.',
+    [{label:'Cancelar',fn:'closeModal()',primary:false},{label:'Reiniciar',fn:'doReset()',primary:true}]
+  );
+}
+function doReset() {
+  closeModal();
+  showToast('Sistema reiniciando...');
+  setTimeout(()=>showToast('Sistema reiniciado com sucesso! ✓'),2500);
+}
+
+function showAbout() {
+  showModal('AgroAuto v1.0',
+    'Sistema de automação agropecuária com sensores de umidade do solo, irrigação automática, mistura de defensivos e gestão de energia solar.\n\nDesenvolvido para uso em campo, 100% offline.\n\nBuild: 2026.03',
+    [{label:'Fechar',fn:'closeModal()',primary:true}]
+  );
+}
+
+/* ═══════════ EXPORT CSV ═══════════ */
+function exportCSV() {
+  const rows=[['Data','Ciclo','Duração (min)','Volume (L)','Tipo']];
+  STATE.logEntries.forEach(e=>rows.push([e.day, e.dot==='lskip'?'Pulado':'Concluído', e.dot==='lskip'?0:STATE.cycleDur, e.vol.replace(' L',''), e.dot==='lwarn'?'Solo seco':'Automático']));
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='agroauto_historico.csv';
+  a.click();
+  showToast('CSV exportado com sucesso!');
+}
+
+/* ═══════════ MODAL ═══════════ */
+function showModal(title, body, buttons, extra='') {
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  document.getElementById('modal-extra').innerHTML=extra;
+  document.getElementById('modal-btns').innerHTML=buttons.map(b=>
+    `<button class="mbtn${b.primary?' primary':''}" onclick="${b.fn}">${b.label}</button>`).join('');
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal() { document.getElementById('modal').style.display='none'; }
+
+/* ═══════════ TOAST ═══════════ */
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ═══════════ INIT ═══════════ */
+renderZoneGrid();
+updateEconCards();
+updateAlertBadge();
+</script>
+</body>
+</html>
